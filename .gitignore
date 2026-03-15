@@ -1,0 +1,43 @@
+## .NET build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+publish/
+
+## NuGet
+**/[Pp]ackages/*
+!**/[Pp]ackages/build/
+*.nupkg
+**/packages.lock.json
+
+## Visual Studio
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.csproj.user
+launchSettings.json
+
+## JetBrains / VS Code
+.idea/
+.vscode/
+
+## VoiceSynthPlayer specific
+cache/
+logs/
+*.wav
+
+## OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+## Planning files (local use only)
+task_plan.md
+findings.md
+progress.md
