@@ -34,7 +34,7 @@ public sealed class SpeechRequestReceiver
         var volumeScale = request.VolumeScale ?? 1.0m;
         var pitchScale = request.PitchScale ?? 0.0m;
         var intonationScale = request.IntonationScale ?? 1.0m;
-        var speaker = request.Speaker > 0 ? request.Speaker : _synthesisSettings.DefaultSpeaker;
+        var speaker = request.Speaker >= 0 ? request.Speaker : _synthesisSettings.DefaultSpeaker;
 
         var job = new SpeechJob
         {

@@ -17,3 +17,6 @@ var app = builder.Build();
 app.MapSpeechEndpoints();
 
 app.Run();
+
+// WebApplicationFactory 用
+public partial class Program;
