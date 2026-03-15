@@ -23,6 +23,9 @@ public sealed class PlaybackManager
         _overlapSemaphore = new SemaphoreSlim(_settings.MaxConcurrentPlaybacks);
     }
 
+    public int ActivePlaybackCount => _settings.MaxConcurrentPlaybacks - _overlapSemaphore.CurrentCount;
+    public int MaxConcurrentPlaybacks => _settings.MaxConcurrentPlaybacks;
+
     public async Task PlayAsync(SpeechJob job, CancellationToken ct)
     {
         if (job.WavPath is null)

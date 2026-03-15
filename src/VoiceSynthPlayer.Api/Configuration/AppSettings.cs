@@ -30,4 +30,5 @@ public sealed class CacheSettings
     public string Directory { get; set; } = "cache";
     public bool Enabled { get; set; } = true;
     public int RetentionDays { get; set; } = 7;
+    public int CleanupIntervalMinutes { get; init; } = 60;
 }

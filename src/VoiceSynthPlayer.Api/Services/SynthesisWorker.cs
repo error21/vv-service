@@ -35,8 +35,19 @@ public sealed class SynthesisWorker : BackgroundService
         try { _cacheManager.CleanExpired(); }
         catch (Exception ex) { _logger.LogWarning(ex, "Cache cleanup failed"); }
 
-        await foreach (var job in _jobQueue.ReadAllAsync(stoppingToken))
+        while (!stoppingToken.IsCancellationRequested)
         {
+            var job = await _jobQueue.DequeueAsync(stoppingToken);
+            if (job is null) break;
+
+            // Check if job was cancelled while in queue
+            var currentJob = _statusStore.TryGet(job.JobId);
+            if (currentJob?.Status == JobStatus.Cancelled)
+            {
+                _logger.LogInformation("Job {JobId} was cancelled, skipping", job.JobId);
+                continue;
+            }
+
             try
             {
                 await ProcessJobAsync(job, stoppingToken);

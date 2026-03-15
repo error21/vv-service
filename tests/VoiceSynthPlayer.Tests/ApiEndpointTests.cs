@@ -100,5 +100,52 @@ public class ApiEndpointTests : IClassFixture<WebApplicationFactory<Program>>
         Assert.True(root.TryGetProperty("synthesizingCount", out _));
         Assert.True(root.TryGetProperty("playingCount", out _));
         Assert.True(root.TryGetProperty("cacheHitRate", out _));
+        Assert.True(root.TryGetProperty("activePlaybackCount", out _));
+        Assert.True(root.TryGetProperty("maxConcurrentPlaybacks", out _));
+    }
+
+    [Fact]
+    public async Task CancelJob_QueuedJob_Returns200()
+    {
+        // Create a job first
+        var speakResponse = await _client.PostAsJsonAsync("/speak",
+            new { text = "キャンセルテスト", speaker = 1 });
+        Assert.Equal(HttpStatusCode.OK, speakResponse.StatusCode);
+
+        var speakBody = JsonDocument.Parse(await speakResponse.Content.ReadAsStringAsync());
+        var jobId = speakBody.RootElement.GetProperty("jobId").GetString();
+
+        // Cancel the job
+        var cancelResponse = await _client.PostAsync($"/jobs/{jobId}/cancel", null);
+        Assert.Equal(HttpStatusCode.OK, cancelResponse.StatusCode);
+
+        var cancelBody = JsonDocument.Parse(await cancelResponse.Content.ReadAsStringAsync());
+        Assert.Equal("Cancelled", cancelBody.RootElement.GetProperty("status").GetString());
+        Assert.Equal(jobId, cancelBody.RootElement.GetProperty("jobId").GetString());
+    }
+
+    [Fact]
+    public async Task CancelJob_UnknownId_Returns404()
+    {
+        var response = await _client.PostAsync($"/jobs/{Guid.NewGuid()}/cancel", null);
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task CancelJob_AlreadyCancelled_Returns409()
+    {
+        // Create a job
+        var speakResponse = await _client.PostAsJsonAsync("/speak",
+            new { text = "二重キャンセルテスト", speaker = 1 });
+        var speakBody = JsonDocument.Parse(await speakResponse.Content.ReadAsStringAsync());
+        var jobId = speakBody.RootElement.GetProperty("jobId").GetString();
+
+        // Cancel it once
+        var firstCancel = await _client.PostAsync($"/jobs/{jobId}/cancel", null);
+        Assert.Equal(HttpStatusCode.OK, firstCancel.StatusCode);
+
+        // Cancel it again — should be 409 Conflict
+        var secondCancel = await _client.PostAsync($"/jobs/{jobId}/cancel", null);
+        Assert.Equal(HttpStatusCode.Conflict, secondCancel.StatusCode);
     }
 }

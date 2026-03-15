@@ -88,10 +88,12 @@ public class JobStatusStoreTests
         store.RecordCacheMiss();
         store.RecordCacheMiss();
 
-        var stats = store.GetStats(queuedCount: 5);
+        var stats = store.GetStats(queuedCount: 5, activePlaybackCount: 2, maxConcurrentPlaybacks: 3);
         Assert.Equal(5, stats.QueuedCount);
         Assert.Equal(1, stats.SynthesizingCount);
         Assert.Equal(1, stats.PlayingCount);
         Assert.Equal(0.33, stats.CacheHitRate);
+        Assert.Equal(2, stats.ActivePlaybackCount);
+        Assert.Equal(3, stats.MaxConcurrentPlaybacks);
     }
 }

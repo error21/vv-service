@@ -43,7 +43,7 @@ public sealed class JobStatusStore
     public void RecordCacheHit() => Interlocked.Increment(ref _cacheHits);
     public void RecordCacheMiss() => Interlocked.Increment(ref _cacheMisses);
 
-    public QueueStatsResponse GetStats(int queuedCount)
+    public QueueStatsResponse GetStats(int queuedCount, int activePlaybackCount, int maxConcurrentPlaybacks)
     {
         var jobs = _jobs.Values;
         var synthesizingCount = jobs.Count(j => j.Status == JobStatus.Synthesizing);
@@ -54,6 +54,7 @@ public sealed class JobStatusStore
             ? (double)Interlocked.Read(ref _cacheHits) / totalLookups
             : 0.0;
 
-        return new QueueStatsResponse(queuedCount, synthesizingCount, playingCount, Math.Round(hitRate, 2));
+        return new QueueStatsResponse(queuedCount, synthesizingCount, playingCount, Math.Round(hitRate, 2),
+            activePlaybackCount, maxConcurrentPlaybacks);
     }
 }

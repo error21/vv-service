@@ -9,6 +9,7 @@ public static class SpeechEndpoints
     {
         app.MapPost("/speak", HandleSpeak);
         app.MapGet("/jobs/{jobId:guid}", HandleGetJob);
+        app.MapPost("/jobs/{jobId:guid}/cancel", HandleCancelJob);
         app.MapGet("/stats", HandleGetStats);
     }
 
@@ -59,11 +60,38 @@ public static class SpeechEndpoints
             job.ErrorMessage));
     }
 
-    private static IResult HandleGetStats(
+    private static IResult HandleCancelJob(
+        Guid jobId,
         SpeechJobQueue jobQueue,
         JobStatusStore statusStore)
     {
-        var stats = statusStore.GetStats(jobQueue.Count);
+        var job = statusStore.TryGet(jobId);
+        if (job is null)
+            return Results.NotFound();
+
+        if (job.Status == JobStatus.Queued)
+        {
+            jobQueue.TryCancel(jobId);
+            statusStore.UpdateStatus(jobId, JobStatus.Cancelled);
+            return Results.Ok(new CancelResponse(jobId, "Cancelled"));
+        }
+
+        if (job.Status is JobStatus.Completed or JobStatus.Failed or JobStatus.Cancelled)
+            return Results.Conflict(new CancelResponse(jobId, job.Status.ToString(), $"Job is already {job.Status}"));
+
+        // Synthesizing or Playing
+        return Results.Conflict(new CancelResponse(jobId, job.Status.ToString(), "Cannot cancel job in progress"));
+    }
+
+    private static IResult HandleGetStats(
+        SpeechJobQueue jobQueue,
+        JobStatusStore statusStore,
+        PlaybackManager playbackManager)
+    {
+        var stats = statusStore.GetStats(
+            jobQueue.Count,
+            playbackManager.ActivePlaybackCount,
+            playbackManager.MaxConcurrentPlaybacks);
         return Results.Ok(stats);
     }
 }

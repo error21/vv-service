@@ -49,6 +49,7 @@ public static class ServiceCollectionExtensions
         }
 
         services.AddHostedService<PlaybackWorker>();
+        services.AddHostedService<CacheCleanupWorker>();
 
         return services;
     }

@@ -7,6 +7,7 @@ namespace VoiceSynthPlayer.Configuration;
 [JsonSerializable(typeof(SpeakResponse))]
 [JsonSerializable(typeof(JobStatusResponse))]
 [JsonSerializable(typeof(QueueStatsResponse))]
+[JsonSerializable(typeof(CancelResponse))]
 [JsonSourceGenerationOptions(
     PropertyNamingPolicy = JsonKnownNamingPolicy.CamelCase,
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
